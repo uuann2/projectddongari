@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartCare AI · 미래 의료기기 체험 병원</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#edf3f7;--ink:#183247;--muted:#60788b;
+ --line:#d5e1e9;--green:#16846b;--red:#bd465d;--blue:#287bb8;
+}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:Arial,"Noto Sans KR",sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{
+ outline:3px solid #5ab8ed;outline-offset:3px;
+}
+header{
+ background:#102b40;color:white;padding:16px 5%;
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+ display:grid;place-items:center;background:#d9f1f4;color:#17455c;
+ width:43px;height:43px;border-radius:12px;font-size:30px;font-weight:bold;
+}
+.brand b{
+ display:block;letter-spacing:1px;
+ font-size:clamp(16px,2.5vw,23px);
+}
+.brand small{color:#bad1df}
+.tag{
+ font-size:12px;border:1px solid #628196;
+ padding:7px 12px;border-radius:20px;
+}
+main{max-width:1350px;margin:auto;padding:24px 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.5px}
+h2{font-size:23px}
+p{line-height:1.65}
+.muted{color:var(--muted)}
+.intro{margin-bottom:18px}
+.intro p{margin-top:6px}
+.panel{
+ background:white;border:1px solid var(--line);border-radius:18px;
+ box-shadow:0 6px 22px #17394e0c;overflow:hidden;
+}
+.bar{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:14px 18px;gap:10px;flex-wrap:wrap;
+}
+.status{
+ font-size:12px;color:#14755e;background:#e2f4eb;
+ border-radius:20px;padding:6px 11px;
+}
+.map-wrap{overflow:auto;background:#d6e2e9;scrollbar-width:thin}
+.map{display:block;width:100%;min-width:660px;height:auto}
+.hot{cursor:pointer}
+.hot:hover .ring,.hot:focus .ring{stroke:white;stroke-width:4}
+.hot:focus{outline:none}
+.map-footer{padding:11px 16px;color:var(--muted);font-size:13px}
+.devices{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:14px;margin-top:16px;
+}
+.device{
+ background:white;border:1px solid var(--line);border-radius:15px;
+ overflow:hidden;display:flex;flex-direction:column;
+}
+.device-head{
+ color:white;padding:13px 15px;font-weight:bold;
+ display:flex;align-items:center;gap:9px;
+}
+.num{
+ display:inline-grid;place-items:center;width:27px;height:27px;
+ border:1px solid #ffffffa0;border-radius:50%;flex-shrink:0;
+}
+.device-body{
+ padding:14px;display:flex;flex-direction:column;gap:10px;flex:1;
+}
+.device-body p{font-size:14px;color:var(--muted);flex:1}
+.btn{
+ border:0;background:#173b53;color:white;border-radius:10px;
+ padding:11px 15px;font-weight:bold;
+}
+.btn:hover{filter:brightness(1.12)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e5edf3;color:var(--ink)}
+.green{background:var(--green)}
+.red{background:var(--red)}
+.blue{background:var(--blue)}
+[hidden]{display:none!important}
+.toolbar{
+ display:flex;align-items:center;gap:12px;margin-bottom:15px;flex-wrap:wrap;
+}
+.sim{padding:20px}
+.sim-title{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sim-title .num{width:38px;height:38px;color:white}
+.sim-grid{
+ display:grid;grid-template-columns:1fr 1.4fr;
+ gap:16px;margin-top:16px;
+}
+.controls{background:#f0f5f8;border-radius:13px;padding:15px}
+.field{margin-bottom:14px}
+label{display:block;font-size:14px;font-weight:bold;margin-bottom:6px}
+input[type=range],select{width:100%}
+input[type=range]{accent-color:var(--blue)}
+select{
+ padding:10px;border:1px solid #b9cbd7;border-radius:8px;
+ background:white;color:var(--ink);
+}
+.value{float:right;color:var(--blue)}
+.screen{
+ background:#102638;color:#e1f4ff;border-radius:13px;
+ padding:15px;overflow:hidden;
+}
+.screen h3{font-size:14px;color:#a9c5d7;margin-bottom:12px}
+.vitals{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.metric{background:#1b394e;border-radius:8px;padding:9px}
+.metric small{font-size:11px;color:#a9c5d7}
+.metric b{display:block;font-size:25px;margin-top:4px}
+.result{
+ border:1px solid var(--line);background:#f7fafc;border-radius:12px;
+ padding:14px;margin-top:12px;line-height:1.6;
+}
+.result strong{display:block;margin-bottom:5px}
+.result table{width:100%;border-collapse:collapse;font-size:14px}
+.result td,.result th{
+ padding:7px;text-align:center;border-bottom:1px solid var(--line);
+}
+.result td:first-child,.result th:first-child{text-align:left}
+.steps{display:flex;gap:5px;margin:12px 0}
+.steps span{height:6px;flex:1;border-radius:4px;background:#d5e1e9}
+.steps span.done{background:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.log{max-height:160px;overflow:auto;font-size:13px}
+.log div{padding:7px 0;border-bottom:1px solid var(--line)}
+.ok{color:#7de8bc}
+.alert{color:#ffb0b9}
+.note{font-size:12px;color:var(--muted);margin:18px 0 8px}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:10px}
+
+.sim-extra{
+ margin-top:14px;padding:14px;border:1px solid var(--line);
+ background:#f7fafc;border-radius:12px;
+}
+.sim-extra h3{font-size:15px;margin-bottom:10px}
+.sim-extra p{font-size:13px;color:var(--muted)}
+.control-pad{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:6px;max-width:260px;margin:12px auto;
+}
+.control-pad button{min-height:43px;touch-action:manipulation}
+.control-pad .empty{visibility:hidden}
+.energy-track,.risk-meter{
+ height:12px;border-radius:8px;overflow:hidden;
+ background:#d5e1e9;margin:8px 0;
+}
+.energy-fill,.risk-fill{
+ height:100%;transition:width .2s;
+}
+.energy-fill{width:100%;background:var(--green)}
+.pressure-grid{
+ display:grid;grid-template-columns:repeat(6,1fr);
+ gap:4px;margin:10px 0;
+}
+.pressure-cell{
+ height:28px;border-radius:5px;display:grid;place-items:center;
+ font-size:11px;font-weight:bold;
+}
+@media(max-width:760px){
+ .devices,.sim-grid{grid-template-columns:1fr}
+ header{padding:12px}
+ .tag{display:none}
+ main{padding:16px 10px}
+ .sim{padding:13px}
+}
+@media(max-width:600px){
+ .control-pad{max-width:220px}
+ .pressure-cell{height:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">+</div>
+  <div>
+   <b>FUTURE MEDICAL CENTER</b>
+   <small>SmartCare AI · 미래 의료기기 체험 병원</small>
+  </div>
+ </div>
+ <span class="tag">VIRTUAL HOSPITAL</span>
+</header>
+
+<main>
+
+<section id="home">
+
+ <div class="intro">
+  <h1>미래 병원 탐험</h1>
+  <p class="muted">병실과 수술방을 둘러보고 의료기기를 선택하세요.</p>
+ </div>
+
+ <div class="panel">
+
+  <div class="bar">
+   <b>병원 내부 안내도</b>
+   <span class="status">● 체험 가능</span>
+  </div>
+
+  <div class="map-wrap">
+
+   <svg class="map" viewBox="0 0 1100 530"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-label="병실, 병원 복도, 수술방으로 구성된 가상 병원">
+
+    <defs>
+
+     <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#f5f2e8"/>
+      <stop offset="1" stop-color="#c4d2d9"/>
+     </linearGradient>
+
+     <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#f7fbfd"/>
+      <stop offset="1" stop-color="#9db5c3"/>
+     </linearGradient>
+
+     <linearGradient id="metal" x2="1" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".5" stop-color="#d3e1e8"/>
+      <stop offset="1" stop-color="#819aa9"/>
+     </linearGradient>
+
+     <linearGradient id="blueBed" x2="0" y2="1">
+      <stop stop-color="#a9d7eb"/>
+      <stop offset="1" stop-color="#4684a5"/>
+     </linearGradient>
+
+     <linearGradient id="screen" x2="1" y2="1">
+      <stop stop-color="#28546c"/>
+      <stop offset="1" stop-color="#0b2234"/>
+     </linearGradient>
+
+     <pattern id="tile" width="50" height="40"
+      patternUnits="userSpaceOnUse">
+      <path d="M0 0H50V40" fill="none"
+       stroke="#9db0ba" stroke-width="1"/>
+     </pattern>
+
+     <filter id="shadow" x="-30%" y="-30%"
+      width="170%" height="180%">
+      <feDropShadow dx="3" dy="7" stdDeviation="5"
+       flood-color="#30495b" flood-opacity=".25"/>
+     </filter>
+
+     <!-- 병상 -->
+     <g id="bed">
+      <path d="M0 45L34 5H140L106 45Z"
+       fill="#edf5f8" stroke="#8099a8" stroke-width="2"/>
+      <path d="M0 45H106V58H0Z"
+       fill="url(#metal)" stroke="#8099a8"/>
+      <path d="M106 45L140 5V18L106 58Z" fill="#8da8b7"/>
+      <path d="M7 40L37 10H132L103 40Z" fill="url(#blueBed)"/>
+      <path d="M91 13L99 7H132L125 14Z" fill="#f7fbff"/>
+      <path d="M0 42V15L8 6V35M106 42V15L114 6V35"
+       stroke="#6f8b9c" stroke-width="5" fill="none"/>
+      <path d="M8 58V70M95 58V70M132 22V34"
+       stroke="#728b99" stroke-width="5"/>
+      <g fill="#405b6c">
+       <circle cx="8" cy="70" r="5"/>
+       <circle cx="95" cy="70" r="5"/>
+       <circle cx="132" cy="34" r="5"/>
+      </g>
+     </g>
+
+     <!-- 의료용 모니터 -->
+     <g id="monitor">
+      <rect width="88" height="53" rx="5"
+       fill="url(#metal)" stroke="#718b9c" stroke-width="2"/>
+      <rect x="5" y="5" width="78" height="40" rx="3"
+       fill="url(#screen)"/>
+      <path d="M9 25h12l4-9 6 19 6-24 5 15h12l5-7 5 8h13"
+       fill="none" stroke="#70e8bb" stroke-width="2"/>
+      <path d="M10 37h20m5 0h15m5 0h20"
+       stroke="#78c9ee" stroke-width="2"/>
+      <rect x="38" y="53" width="12" height="15" fill="#819ba9"/>
+      <rect x="23" y="66" width="42" height="5" rx="2"
+       fill="#7892a2"/>
+     </g>
+
+     <g id="cart">
+      <use href="#monitor"/>
+      <path d="M8 74H80L72 86H16Z"
+       fill="url(#metal)" stroke="#8098a8"/>
+      <path d="M17 86H71V121H17Z"
+       fill="url(#metal)" stroke="#8098a8"/>
+      <path d="M23 96H65M23 106H65"
+       stroke="#8ca4b3" stroke-width="2"/>
+      <circle cx="21" cy="125" r="5" fill="#435e6d"/>
+      <circle cx="67" cy="125" r="5" fill="#435e6d"/>
+     </g>
+
+     <g id="plant">
+      <path d="M0 0L5 22H25L30 0Z" fill="#a4b7c2"/>
+      <path d="M15 1Q-9-8 2-24Q17-20 15 1
+       M15 1Q31-30 37-12Q31 0 15 1
+       M15 1Q5-35 18-36Q29-20 15 1" fill="#548a6c"/>
+     </g>
+
+     <g id="lamp">
+      <path d="M0-40V-7" stroke="#7792a3" stroke-width="7"/>
+      <ellipse rx="38" ry="13" fill="#f4f9fc"
+       stroke="#829eaf" stroke-width="3"/>
+      <ellipse rx="25" ry="7" fill="#d1e5ed"/>
+      <g fill="#fff">
+       <circle cx="-15" r="3"/>
+       <circle r="3"/>
+       <circle cx="15" r="3"/>
+      </g>
+     </g>
+
+    </defs>
+
+    <!-- 병원 전체 바닥 -->
+    <rect x="15" y="48" width="1070" height="434" rx="5"
+     fill="#8199a8"/>
+    <rect x="22" y="76" width="1056" height="391"
+     fill="url(#floor)"/>
+    <rect x="22" y="76" width="1056" height="391"
+     fill="url(#tile)" opacity=".5"/>
+    <rect x="15" y="32" width="1070" height="49" rx="4"
+     fill="url(#wall)" stroke="#91a8b7"/>
+
+    <rect x="27" y="39" width="188" height="32" rx="6"
+     fill="#365f7a"/>
+    <text x="121" y="61" fill="white" font-size="18"
+     font-weight="bold" text-anchor="middle">병실 · WARD</text>
+
+    <rect x="660" y="39" width="205" height="32" rx="6"
+     fill="#365f7a"/>
+    <text x="762" y="61" fill="white" font-size="18"
+     font-weight="bold" text-anchor="middle">수술방 · SURGERY</text>
+
+    <!-- 복도와 출입구 -->
+    <rect x="447" y="81" width="198" height="386"
+     fill="#e9e6da"/>
+    <rect x="447" y="81" width="198" height="386"
+     fill="url(#tile)" opacity=".45"/>
+
+    <path d="M439 81H451V195H439ZM439 288H451V467H439Z
+     M641 81H653V195H641ZM641 288H653V467H641Z"
+     fill="url(#wall)" stroke="#8ca5b3" stroke-width="2"/>
+
+    <rect x="478" y="111" width="135" height="34" rx="6"
+     fill="#526c7c"/>
+    <text x="545" y="134" text-anchor="middle"
+     fill="white" font-size="16">병원 복도</text>
+
+    <path d="M475 242H619" stroke="#8ba0aa"
+     stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M475 242l12-7v14zM619 242l-12-7v14z"
+     fill="#8ba0aa"/>
+
+    <g transform="translate(473 402)"><use href="#plant"/></g>
+    <g transform="translate(593 102) scale(.8)"><use href="#plant"/></g>
+
+    <!-- 병실 창문과 일반 병상 -->
+    <g fill="#b0d8e9" stroke="#f3f9fc" stroke-width="4">
+     <rect x="37" y="94" width="102" height="34"/>
+     <rect x="152" y="94" width="102" height="34"/>
+    </g>
+
+    <path d="M88 94v34m115-34v34"
+     stroke="#f3f9fc" stroke-width="4"/>
+
+    <g filter="url(#shadow)">
+     <g transform="translate(34 150) scale(.85)">
+      <use href="#bed"/>
+     </g>
+     <g transform="translate(180 150) scale(.85)">
+      <use href="#bed"/>
+     </g>
+     <path d="M156 140V228" stroke="#85a7b8"
+      stroke-width="5" stroke-dasharray="6 3"/>
+     <path d="M30 230H300" stroke="#809baa" stroke-width="4"/>
+    </g>
+
+    <!-- ① AI 환자 모니터링 -->
+    <g class="hot" tabindex="0" role="button"
+     aria-label="AI 케어 프리뷰 체험"
+     onclick="openDevice(1)" onkeydown="keyOpen(event,1)">
+
+     <rect class="ring" x="307" y="117" width="119"
+      height="129" rx="12" fill="#d5e9e1"
+      stroke="#5b9c88" stroke-width="2"/>
+
+     <g transform="translate(322 131) scale(.95)"
+      filter="url(#shadow)">
+      <use href="#cart"/>
+     </g>
+
+     <rect x="298" y="95" width="137" height="29" rx="14"
+      fill="#16846b"/>
+     <text x="366" y="115" fill="white" font-size="15"
+      font-weight="bold" text-anchor="middle">① 처치 예측</text>
+    </g>
+
+    <!-- ③ 스마트 병상 -->
+    <g class="hot" tabindex="0" role="button"
+     aria-label="스마트 병상 체험"
+     onclick="openDevice(3)" onkeydown="keyOpen(event,3)">
+
+     <rect class="ring" x="38" y="271" width="258"
+      height="164" rx="14" fill="#d2e5f0"
+      stroke="#6899b8" stroke-width="2"/>
+
+     <g transform="translate(52 323) scale(1.4)"
+      filter="url(#shadow)">
+      <use href="#bed"/>
+     </g>
+
+     <g transform="translate(211 298) scale(.68)"
+      filter="url(#shadow)">
+      <use href="#monitor"/>
+     </g>
+
+     <rect x="73" y="258" width="184" height="31" rx="15"
+      fill="#287bb8"/>
+     <text x="165" y="279" fill="white" font-size="16"
+      font-weight="bold" text-anchor="middle">③ 스마트 병상</text>
+    </g>
+
+    <g transform="translate(352 387)"><use href="#plant"/></g>
+
+    <!-- 수술방 -->
+    <rect x="663" y="94" width="401" height="351" rx="7"
+     fill="#b9cdd8" stroke="#8ca6b5"/>
+    <rect x="663" y="94" width="401" height="351"
+     fill="url(#tile)" opacity=".5"/>
+
+    <g filter="url(#shadow)">
+     <g transform="translate(776 139)"><use href="#lamp"/></g>
+     <path d="M696 255L733 207H866L829 255Z"
+      fill="#4d89a8" stroke="#6e8fa3" stroke-width="3"/>
+     <path d="M696 255H829V270H696Z" fill="url(#metal)"/>
+     <path d="M734 270V314H793V270"
+      fill="url(#metal)" stroke="#7893a4"/>
+     <rect x="719" y="313" width="91" height="9" rx="4"
+      fill="#7893a4"/>
+     <rect x="681" y="349" width="64" height="52" rx="5"
+      fill="url(#metal)" stroke="#829ba9"/>
+     <path d="M688 362h50m-50 12h50m-50 12h50"
+      stroke="#8ca4b2" stroke-width="2"/>
+    </g>
+
+    <!-- ② 나노 혈관 로봇 -->
+    <g class="hot" tabindex="0" role="button"
+     aria-label="나노 혈관 로봇 체험"
+     onclick="openDevice(2)" onkeydown="keyOpen(event,2)">
+
+     <rect class="ring" x="878" y="159" width="168"
+      height="230" rx="14" fill="#e6dce1"
+      stroke="#b9818e" stroke-width="2"/>
+
+     <g transform="translate(900 201) scale(1.42)"
+      filter="url(#shadow)">
+      <use href="#cart"/>
+      <path d="M13 16q12 13 24 0t24 0"
+       fill="none" stroke="#f18d9a" stroke-width="3"/>
+     </g>
+
+     <rect x="862" y="141" width="201" height="31" rx="15"
+      fill="#bd465d"/>
+     <text x="962" y="162" fill="white" font-size="15"
+      font-weight="bold" text-anchor="middle">② 나노 혈관 로봇</text>
+    </g>
+
+    <!-- 전면 벽 -->
+    <path d="M15 467H439V482H15ZM653 467H1085V482H653Z"
+     fill="#8ba4b3"/>
+    <path d="M451 467H641V481H451Z" fill="#aebec7"/>
+
+    <text x="550" y="510" text-anchor="middle"
+     font-size="16" fill="#466273">
+     의료기기 번호를 눌러 체험하기
+    </text>
+
+   </svg>
+
+  </div>
+
+  <div class="map-footer">
+   모바일에서는 병원 지도를 좌우로 밀어 볼 수 있습니다.
+  </div>
+
+ </div>
+
+ <!-- 의료기기 선택 카드 -->
+ <div class="devices">
+
+  <article class="device">
+   <div class="device-head" style="background:#16846b">
+    <span class="num">1</span> AI 케어 프리뷰
+   </div>
+   <div class="device-body">
+    <b>병실 · 환자 모니터링</b>
+    <p>환자 상태를 입력하고 가상 처치의 예상 결과를 비교합니다.</p>
+    <button class="btn green" onclick="openDevice(1)">
+     기기 체험하기 →
+    </button>
+   </div>
+  </article>
+
+  <article class="device">
+   <div class="device-head" style="background:#bd465d">
+    <span class="num">2</span> 나노 혈관 로봇
+   </div>
+   <div class="device-body">
+    <b>수술방 · 혈관 탐색</b>
+    <p>혈관 속 로봇을 이동시켜 이상 부위를 탐색하고 가상 작업을 수행합니다.</p>
+    <button class="btn red" onclick="openDevice(2)">
+     기기 체험하기 →
+    </button>
+   </div>
+  </article>
+
+  <article class="device">
+   <div class="device-head" style="background:#287bb8">
+    <span class="num">3</span> 스마트 병상
+   </div>
+   <div class="device-body">
+    <b>병실 · 상태 감지</b>
+    <p>환자 움직임을 감지하고 간호사에게 전달되는 알림을 확인합니다.</p>
+    <button class="btn blue" onclick="openDevice(3)">
+     기기 체험하기 →
+    </button>
+   </div>
+  </article>
+
+ </div>
+
+</section>
+
+<!-- =================================
+     의료기기 체험 화면
+================================= -->
+
+<section id="detail" hidden>
+
+ <div class="toolbar">
+  <button class="btn secondary" onclick="goHome()">
+   ← 병원 맵으로
+  </button>
+  <span id="roomLabel" class="muted"></span>
+ </div>
+
+ <div class="panel sim">
+
+  <div class="sim-title">
+   <span class="num" id="deviceNum"></span>
+   <h2 id="deviceTitle"></h2>
+  </div>
+
+  <!-- ① AI 케어 프리뷰 -->
+  <div id="sim1" hidden>
+
+   <p class="muted">
+    가상의 환자 상태를 입력하고 처치 전후의 모의 결과를 비교합니다.
+   </p>
+
+   <div class="sim-grid">
+
+    <div class="controls">
+
+     <div class="field">
+      <label for="temp">
+       체온 <span class="value" id="tempV"></span>
+      </label>
+      <input id="temp" type="range" min="35" max="40"
+       step=".1" value="37.8">
+     </div>
+
+     <div class="field">
+      <label for="heart">
+       심박수 <span class="value" id="heartV"></span>
+      </label>
+      <input id="heart" type="range" min="50" max="140" value="100">
+     </div>
+
+     <div class="field">
+      <label for="oxy">
+       산소포화도 <span class="value" id="oxyV"></span>
+      </label>
+      <input id="oxy" type="range" min="85" max="100" value="96">
+     </div>
+
+     <div class="field">
+      <label for="care">가상 처치 선택</label>
+      <select id="care">
+       <option value="observe">상태 관찰</option>
+       <option value="cool">체온 관리</option>
+       <option value="oxygen">산소 공급</option>
+       <option value="rest">안정 및 재측정</option>
+      </select>
+     </div>
+
+     <button class="btn green" style="width:100%"
+      onclick="predict()">
+      처치 시뮬레이션
+     </button>
+
+     <button class="btn secondary" id="aiReset"
+      style="width:100%;margin-top:8px">
+      환자 상태 초기화
+     </button>
+
+    </div>
+
+    <div>
+
+     <div class="screen">
+
+      <h3>● PATIENT MONITOR</h3>
+
+      <div class="vitals">
+       <div class="metric">
+        <small>체온 °C</small><b id="mTemp"></b>
+       </div>
+       <div class="metric">
+        <small>심박수 bpm</small><b id="mHeart"></b>
+       </div>
+       <div class="metric">
+        <small>산소포화도 %</small><b id="mOxy"></b>
+       </div>
+      </div>
+
+      <svg viewBox="0 0 300 75"
+       style="width:100%;height:90px">
+       <path d="M0 15H300M0 35H300M0 55H300" stroke="#284a60"/>
+       <path id="ecg" fill="none" stroke="#65e6b3" stroke-width="2"/>
+      </svg>
+
+      <small>가상 생체 신호</small>
+
+     </div>
+
+     <div class="sim-extra">
+      <h3>AI 상태 분석</h3>
+      <div id="riskText">분석 대기 중</div>
+      <div class="risk-meter">
+       <div class="risk-fill" id="riskFill"></div>
+      </div>
+      <p id="riskFactors"></p>
+     </div>
+
+     <div class="result" id="prediction">
+      <strong>예상 결과</strong>
+      처치를 선택하고 시뮬레이션 버튼을 누르세요.
+     </div>
+
+    </div>
+
+   </div>
+
+  </div>
+
+  <!-- ② 나노 혈관 로봇 -->
+  <div id="sim2" hidden>
+
+   <p class="muted">
+    혈관 내부를 직접 탐색하고 이상 부위에서 가상 작업을 수행합니다.
+   </p>
+
+   <div class="screen" style="margin-top:14px">
+
+    <h3>● NANO VASCULAR SCANNER</h3>
+
+    <svg viewBox="0 0 600 220"
+     style="width:100%;max-height:320px">
+
+     <defs>
+      <linearGradient id="vessel" x2="0" y2="1">
+       <stop stop-color="#aa485c"/>
+       <stop offset=".5" stop-color="#542638"/>
+       <stop offset="1" stop-color="#b85064"/>
+      </linearGradient>
+     </defs>
+
+     <rect x="10" y="38" width="580" height="144" rx="65"
+      fill="url(#vessel)" stroke="#dd8490" stroke-width="5"/>
+
+     <path d="M25 59Q150 48 300 60T575 59
+      M25 162Q150 174 300 162T575 160"
+      fill="none" stroke="#df7a89" stroke-width="4" opacity=".6"/>
+
+     <g fill="#e48089" opacity=".65">
+      <ellipse cx="80" cy="88" rx="12" ry="6"/>
+      <ellipse cx="157" cy="143" rx="13" ry="6"/>
+      <ellipse cx="250" cy="76" rx="12" ry="6"/>
+      <ellipse cx="340" cy="142" rx="13" ry="6"/>
+      <ellipse cx="520" cy="82" rx="12" ry="6"/>
+     </g>
+
+     <g id="lesion" visibility="hidden">
+      <path d="M416 181Q403 145 422 127Q435 110 450 130
+       Q470 144 465 181Z"
+       fill="#f1bd77" stroke="#f9dcac" stroke-width="3"/>
+      <text x="441" y="25" fill="#ffcf93"
+       text-anchor="middle" font-size="16">이상 부위</text>
+      <path d="M441 31V113" stroke="#ffcf93"
+       stroke-dasharray="5 5"/>
+     </g>
+
+     <g id="robot" transform="translate(60 110)">
+      <circle r="22" fill="#5de1ff" opacity=".16"/>
+      <path d="M-12-9L7-9L17 0L7 9H-12Z"
+       fill="#c7eaf7" stroke="#66c7e4" stroke-width="2"/>
+      <circle cx="5" cy="0" r="4" fill="#1b7fa6"/>
+      <path d="M-12-5l-11-5m11 15l-11 5"
+       stroke="#8ce4fa" stroke-width="3"/>
+     </g>
+
+    </svg>
+
+    <div id="nanoStatus">
+     대기 중 · 탐색 시작 버튼을 누르세요.
+    </div>
+
+   </div>
+
+   <div class="steps" id="nanoSteps">
+    <span></span><span></span><span></span><span></span>
+   </div>
+
+   <div class="result" id="nanoResult">
+    <strong>작업 상태</strong>
+    아직 혈관 탐색을 시작하지 않았습니다.
+   </div>
+
+   <div class="sim-extra">
+
+    <h3>로봇 직접 조작</h3>
+
+    <div>배터리 <b id="energyText">100%</b></div>
+
+    <div class="energy-track">
+     <div class="energy-fill" id="energyFill"></div>
+    </div>
+
+    <p>
+     방향 버튼으로 로봇을 이동시키고
+     스캔 버튼으로 이상 부위를 탐색하세요.
+    </p>
+
+    <div class="control-pad">
+
+     <span class="empty"></span>
+     <button class="btn secondary" data-dx="0" data-dy="-12"
+      aria-label="위로 이동">▲</button>
+     <span class="empty"></span>
+
+     <button class="btn secondary" data-dx="-18" data-dy="0"
+      aria-label="왼쪽으로 이동">◀</button>
+
+     <button class="btn blue" id="scanRobot">스캔</button>
+
+     <button class="btn secondary" data-dx="18" data-dy="0"
+      aria-label="오른쪽으로 이동">▶</button>
+
+     <span class="empty"></span>
+     <button class="btn secondary" data-dx="0" data-dy="12"
+      aria-label="아래로 이동">▼</button>
+     <span class="empty"></span>
+
+    </div>
+
+    <div id="robotPosition">로봇 위치: 출발 지점</div>
+
+    <div class="actions">
+     <button class="btn red" id="robotWork" disabled>
+      가상 작업 실행
+     </button>
+     <button class="btn secondary" id="robotCharge">
+      재충전
+     </button>
+    </div>
+
+   </div>
+
+   <div class="actions">
+    <button class="btn red" id="nanoAction" onclick="nanoNext()">
+     자동 탐색
+    </button>
+    <button class="btn secondary" onclick="resetNano()">
+     초기화
+    </button>
+   </div>
+
+  </div>
+
+  <!-- ③ 스마트 병상 -->
+  <div id="sim3" hidden>
+
+   <p class="muted">
+    환자 상황을 바꾸어 병상의 감지 기능과 간호사 알림을 확인합니다.
+   </p>
+
+   <div class="sim-grid">
+
+    <div class="controls">
+
+     <label for="bedState">환자 상황 시뮬레이션</label>
+
+     <select id="bedState" onchange="updateBed()">
+      <option value="normal">정상적인 휴식</option>
+      <option value="move">환자 움직임 감지</option>
+      <option value="still">장시간 움직임 없음</option>
+      <option value="exit">침상 이탈 감지</option>
+     </select>
+
+     <div class="field" style="margin-top:16px">
+
+      <label for="bedAngle">
+       등받이 각도 <span class="value" id="angleText">0°</span>
+      </label>
+
+      <input type="range" id="bedAngle"
+       min="0" max="60" step="5" value="0">
+
+     </div>
+
+     <button class="btn blue" style="width:100%;margin-top:12px"
+      onclick="confirmAlert()">
+      간호사 알림 확인
+     </button>
+
+     <button class="btn secondary"
+      style="width:100%;margin-top:8px"
+      onclick="resetBed()">
+      초기화
+     </button>
+
+    </div>
+
+    <div>
+
+     <div class="screen">
+
+      <h3>● SMART BED MONITOR</h3>
+
+      <svg viewBox="0 0 300 150"
+       style="width:100%;max-height:200px">
+
+       <rect x="48" y="25" width="204" height="98" rx="12"
+        fill="#94adbb" stroke="#c3dce8" stroke-width="3"/>
+
+       <rect x="57" y="32" width="186" height="81" rx="9"
+        fill="#467d9d"/>
+
+       <rect x="68" y="42" width="38" height="60" rx="9"
+        fill="#c9e5f0"/>
+
+       <g id="patient">
+        <circle cx="100" cy="72" r="14" fill="#f0c5a8"/>
+        <rect x="117" y="49" width="103" height="46" rx="17"
+         fill="#d4e7f1"/>
+       </g>
+
+       <path d="M57 124v13m186-13v13"
+        stroke="#b0c8d5" stroke-width="7"/>
+
+       <circle id="bedLight" cx="270" cy="30" r="9"
+        fill="#75e5bc"/>
+
+      </svg>
+
+      <div id="bedStatus" class="ok">
+       정상 · 환자 휴식 중
+      </div>
+
+     </div>
+
+     <div class="sim-extra">
+
+      <h3>매트리스 압력 분포</h3>
+
+      <div class="pressure-grid" id="pressureGrid"></div>
+
+      <div style="display:flex;justify-content:space-between">
+       <small>낮은 압력</small>
+       <small>높은 압력</small>
+      </div>
+
+      <p id="pressureStatus">압력 센서 측정 중</p>
+
+     </div>
+
+     <div class="result">
+      <strong>간호사 알림 기록</strong>
+      <div class="log" id="bedLog"></div>
+     </div>
+
+    </div>
+
+   </div>
+
+  </div>
+
+ </div>
+
+</section>
+
+<p class="note">
+ 교육용 가상 의료기기 체험입니다.
+ 표시되는 수치와 결과는 모의 데이터이며
+ 실제 진단이나 치료에 사용할 수 없습니다.
+</p>
+
+<footer>
+ FUTURE MEDICAL CENTER · 동아리 미래 의료기기 프로젝트
+</footer>
+
+</main>
+
+<script>
+/* =====================================
+   공통 설정
+===================================== */
+
+const $ = id => document.getElementById(id);
+
+const names = {
+ 1: "AI 환자 모니터링 · 케어 프리뷰",
+ 2: "나노 혈관 로봇 시스템",
+ 3: "스마트 병상"
+};
+
+const colors = {
+ 1: "#16846b",
+ 2: "#bd465d",
+ 3: "#287bb8"
+};
+
+function keyOpen(e, n) {
+ if (e.key === "Enter" || e.key === " ") {
+  e.preventDefault();
+  openDevice(n);
+ }
+}
+
+function openDevice(n) {
+ stopRobot();
+
+ $("home").hidden = true;
+ $("detail").hidden = false;
+
+ for (let i = 1; i <= 3; i++) {
+  $("sim" + i).hidden = i !== n;
+ }
+
+ $("deviceTitle").textContent = names[n];
+ $("deviceNum").textContent = n;
+ $("deviceNum").style.background = colors[n];
+ $("roomLabel").textContent = n === 2 ? "수술방" : "병실";
+
+ if (n === 1) updateVitals();
+ if (n === 2) resetNano();
+ if (n === 3) resetBed();
+
+ window.scrollTo(0, 0);
+}
+
+function goHome() {
+ stopRobot();
+
+ $("detail").hidden = true;
+ $("home").hidden = false;
+
+ window.scrollTo(0, 0);
+}
+
+/* =====================================
+   ① AI 케어 프리뷰
+===================================== */
+
+function getRisk(t, h, o) {
+ let score = 0;
+ const factors = [];
+
+ if (t >= 38) {
+  score += 25;
+  factors.push("체온 상승");
+ }
+
+ if (t >= 39) score += 15;
+
+ if (h >= 110) {
+  score += 25;
+  factors.push("심박수 상승");
+ }
+
+ if (o < 95) {
+  score += 30;
+  factors.push("산소포화도 감소");
+ }
+
+ if (o < 90) score += 20;
+
+ return {
+  score: Math.min(100, score),
+  factors
+ };
+}
+
+function updateVitals() {
+ const t = Number($("temp").value);
+ const h = Number($("heart").value);
+ const o = Number($("oxy").value);
+
+ $("tempV").textContent = t.toFixed(1) + "°C";
+ $("heartV").textContent = h + " bpm";
+ $("oxyV").textContent = o + "%";
+
+ $("mTemp").textContent = t.toFixed(1);
+ $("mHeart").textContent = h;
+ $("mOxy").textContent = o;
+
+ const period = 300 / (h / 60 * 4);
+
+ let d = "M0 42";
+
+ for (let x = 0; x < 300; x += period) {
+  d += `
+   L${x + period * .35} 42
+   L${x + period * .46} 32
+   L${x + period * .52} 58
+   L${x + period * .60} 12
+   L${x + period * .70} 42
+   L${x + period} 42
+  `;
+ }
+
+ $("ecg").setAttribute("d", d);
+
+ const risk = getRisk(t, h, o);
+
+ let level = "낮음";
+ let color = "#16846b";
+
+ if (risk.score >= 60) {
+  level = "높음";
+  color = "#bd465d";
+ } else if (risk.score >= 25) {
+  level = "주의";
+  color = "#d49b32";
+ }
+
+ $("riskText").textContent =
+  `모의 위험도: ${level} · ${risk.score}점`;
+
+ $("riskFill").style.width = risk.score + "%";
+ $("riskFill").style.background = color;
+
+ $("riskFactors").textContent =
+  risk.factors.length
+   ? "감지 항목: " + risk.factors.join(", ")
+   : "설정된 위험 조건이 감지되지 않았습니다.";
+
+ $("prediction").innerHTML = `
+  <strong>예상 결과</strong>
+  가상 처치를 선택한 후 시뮬레이션 버튼을 누르세요.
+ `;
+}
+
+["temp", "heart", "oxy", "care"].forEach(id => {
+ $(id).addEventListener("input", updateVitals);
+});
+
+function predict() {
+ const t = Number($("temp").value);
+ const h = Number($("heart").value);
+ const o = Number($("oxy").value);
+ const care = $("care").value;
+
+ let nt = t;
+ let nh = h;
+ let no = o;
+
+ if (care === "cool" && t > 37.5) {
+  nt = Math.max(37.2, t - .6);
+ }
+
+ if (care === "oxygen" && o < 95) {
+  no = Math.min(100, o + 4);
+ }
+
+ if (care === "rest" && h > 90) {
+  nh = Math.max(85, h - 12);
+ }
+
+ const before = getRisk(t, h, o);
+ const after = getRisk(nt, nh, no);
+
+ const changed = nt !== t || nh !== h || no !== o;
+
+ $("prediction").innerHTML = `
+  <strong>
+   ${changed ? "모의 상태 변화 확인" : "수치 변화 없음"}
+  </strong>
+
+  <table>
+   <tr>
+    <th>항목</th>
+    <th>처치 전</th>
+    <th>예상 결과</th>
+   </tr>
+   <tr>
+    <td>체온</td>
+    <td>${t.toFixed(1)}°C</td>
+    <td>${nt.toFixed(1)}°C</td>
+   </tr>
+   <tr>
+    <td>심박수</td>
+    <td>${h}</td>
+    <td>${nh}</td>
+   </tr>
+   <tr>
+    <td>산소포화도</td>
+    <td>${o}%</td>
+    <td>${no}%</td>
+   </tr>
+   <tr>
+    <td>모의 위험도</td>
+    <td>${before.score}점</td>
+    <td>${after.score}점</td>
+   </tr>
+  </table>
+
+  <p style="font-size:12px;margin-top:8px">
+   위험도 변화: ${before.score - after.score}점 감소
+  </p>
+
+  <p style="font-size:12px;color:#60788b">
+   실제 AI 진단이 아닌 교육용 가상 규칙에 따른 결과입니다.
+  </p>
+ `;
+}
+
+$("aiReset").onclick = () => {
+ $("temp").value = 37.8;
+ $("heart").value = 100;
+ $("oxy").value = 96;
+ $("care").value = "observe";
+ updateVitals();
+};
+
+/* =====================================
+   ② 나노 혈관 로봇
+===================================== */
+
+let nanoStage = 0;
+let nanoTimer = null;
+
+let robotX = 60;
+let robotY = 110;
+let energy = 100;
+let scanned = false;
+let nearTarget = false;
+let working = false;
+
+const targetX = 435;
+const targetY = 135;
+
+function stopRobot() {
+ if (nanoTimer !== null) {
+  clearInterval(nanoTimer);
+  nanoTimer = null;
+ }
+
+ working = false;
+}
+
+function drawRobot() {
+ $("robot").setAttribute(
+  "transform",
+  `translate(${robotX} ${robotY})`
+ );
+
+ $("energyText").textContent = energy + "%";
+ $("energyFill").style.width = energy + "%";
+
+ $("energyFill").style.background =
+  energy <= 20 ? "#bd465d" : "#16846b";
+
+ nearTarget =
+  Math.hypot(robotX - targetX, robotY - targetY) < 45;
+
+ $("robotWork").disabled =
+  !scanned || !nearTarget || energy < 15 ||
+  nanoStage === 3 || working;
+
+ $("robotPosition").textContent =
+  `로봇 위치: X ${Math.round(robotX)} / Y ${Math.round(robotY)}` +
+  (nearTarget ? " · 목표 부위 접근" : "");
+}
+
+function resetNano() {
+ stopRobot();
+
+ nanoStage = 0;
+ robotX = 60;
+ robotY = 110;
+ energy = 100;
+ scanned = false;
+ nearTarget = false;
+
+ $("lesion").setAttribute("visibility", "hidden");
+
+ $("nanoStatus").textContent =
+  "대기 중 · 직접 조작 또는 자동 탐색을 시작하세요.";
+
+ $("nanoAction").textContent = "자동 탐색";
+ $("nanoAction").disabled = false;
+
+ $("nanoResult").innerHTML = `
+  <strong>작업 상태</strong>
+  혈관 탐색 준비 완료
+ `;
+
+ drawRobot();
+ updateSteps();
+}
+
+function updateSteps() {
+ document.querySelectorAll("#nanoSteps span")
+  .forEach((el, i) => {
+   el.classList.toggle("done", i < nanoStage);
+  });
+}
+
+function moveRobot(dx, dy) {
+ if (working || energy <= 0 || nanoStage === 3) return;
+
+ robotX = Math.max(35, Math.min(560, robotX + dx));
+ robotY = Math.max(65, Math.min(155, robotY + dy));
+
+ energy = Math.max(0, energy - 1);
+
+ if (energy === 0) {
+  $("nanoStatus").textContent =
+   "배터리 부족 · 재충전이 필요합니다.";
+ } else {
+  $("nanoStatus").textContent =
+   "수동 조작 중 · 혈관 내부 이동";
+ }
+
+ drawRobot();
+
+ if (scanned && nearTarget) {
+  nanoStage = 2;
+
+  $("nanoStatus").textContent =
+   "목표 부위 접근 완료";
+
+  $("nanoResult").innerHTML = `
+   <strong>작업 준비 완료</strong>
+   목표 부위에 도착했습니다.
+   가상 작업을 실행할 수 있습니다.
+  `;
+
+  updateSteps();
+ } else if (scanned) {
+  nanoStage = 1;
+  updateSteps();
+ }
+}
+
+document.querySelectorAll("[data-dx]").forEach(btn => {
+ btn.onclick = () => {
+  moveRobot(
+   Number(btn.dataset.dx),
+   Number(btn.dataset.dy)
+  );
+ };
+});
+
+$("scanRobot").onclick = () => {
+ if (working || nanoStage === 3 || energy < 5) return;
+
+ energy -= 5;
+ scanned = true;
+ nanoStage = nearTarget ? 2 : 1;
+
+ $("lesion").setAttribute("visibility", "visible");
+
+ $("nanoStatus").textContent =
+  "스캔 완료 · 이상 부위 발견";
+
+ $("nanoResult").innerHTML = `
+  <strong>이상 부위 탐지</strong>
+  가상의 혈관 이상 부위가 발견되었습니다.
+  표시된 위치로 로봇을 이동시키세요.
+ `;
+
+ drawRobot();
+ updateSteps();
+};
+
+$("robotWork").onclick = () => {
+ if (!scanned || !nearTarget || energy < 15 || working) return;
+
+ working = true;
+ energy -= 15;
+
+ $("nanoStatus").textContent =
+  "가상 작업 진행 중...";
+
+ $("nanoResult").innerHTML = `
+  <strong>작업 진행 중</strong>
+  가상 의료기기의 작업 결과를 확인하고 있습니다.
+ `;
+
+ drawRobot();
+
+ let progress = 0;
+
+ nanoTimer = setInterval(() => {
+  progress += 10;
+
+  $("nanoStatus").textContent =
+   `가상 작업 진행률 ${progress}%`;
+
+  if (progress >= 100) {
+   stopRobot();
+   nanoStage = 3;
+
+   $("lesion").setAttribute("visibility", "hidden");
+
+   $("nanoStatus").textContent =
+    "가상 작업 완료 · 100%";
+
+   $("nanoResult").innerHTML = `
+    <strong>작업 완료</strong>
+    가상의 이상 부위가 제거되었습니다.
+    남은 배터리: ${energy}%
+   `;
+
+   $("nanoAction").textContent = "다시 체험";
+
+   drawRobot();
+   updateSteps();
+  }
+ }, 150);
+};
+
+$("robotCharge").onclick = () => {
+ if (working) return;
+
+ energy = 100;
+
+ $("nanoStatus").textContent =
+  "배터리 재충전 완료";
+
+ drawRobot();
+};
+
+function nanoNext() {
+ if (nanoStage === 3) {
+  resetNano();
+  return;
+ }
+
+ if (working) return;
+
+ resetNano();
+
+ working = true;
+ $("nanoAction").disabled = true;
+
+ $("nanoStatus").textContent =
+  "자동 탐색 진행 중...";
+
+ let step = 0;
+
+ nanoTimer = setInterval(() => {
+  step++;
+
+  robotX = 60 + (targetX - 60) * step / 40;
+  robotY = 110 + (targetY - 110) * step / 40;
+
+  energy = 100 - Math.floor(step / 2);
+
+  if (step === 20) {
+   scanned = true;
+   nanoStage = 1;
+
+   $("lesion").setAttribute("visibility", "visible");
+
+   $("nanoStatus").textContent =
+    "이상 부위 발견 · 목표 접근 중";
+
+   updateSteps();
+  }
+
+  drawRobot();
+
+  if (step >= 40) {
+   stopRobot();
+
+   nanoStage = 2;
+   scanned = true;
+
+   $("nanoAction").disabled = false;
+   $("nanoAction").textContent = "자동 탐색 다시 시작";
+
+   $("nanoStatus").textContent =
+    "목표 부위 도착";
+
+   $("nanoResult").innerHTML = `
+    <strong>자동 탐색 완료</strong>
+    가상 작업 실행 버튼을 눌러 다음 단계로 진행하세요.
+   `;
+
+   drawRobot();
+   updateSteps();
+  }
+ }, 40);
+}
+
+/* =====================================
+   ③ 스마트 병상
+===================================== */
+
+const bedMessages = {
+ normal: "정상 · 환자 휴식 중",
+ move: "환자 움직임 감지 · 관찰 필요",
+ still: "장시간 움직임 없음 · 상태 확인 필요",
+ exit: "침상 이탈 감지 · 간호사 확인 필요"
+};
+
+let pending = false;
+
+function addLog(msg) {
+ const el = document.createElement("div");
+
+ el.textContent =
+  new Date().toLocaleTimeString("ko-KR") + " · " + msg;
+
+ $("bedLog").prepend(el);
+
+ while ($("bedLog").children.length > 15) {
+  $("bedLog").lastElementChild.remove();
+ }
+}
+
+function updatePressure() {
+ const state = $("bedState").value;
+ const angle = Number($("bedAngle").value);
+
+ $("angleText").textContent = angle + "°";
+
+ let values = [
+  20, 30, 35, 35, 30, 20,
+  30, 50, 65, 65, 50, 30,
+  25, 45, 60, 60, 45, 25
+ ];
+
+ if (state === "move") {
+  values = [
+   20, 25, 40, 50, 60, 40,
+   25, 35, 55, 70, 80, 50,
+   20, 30, 40, 55, 65, 40
+  ];
+ }
+
+ if (state === "still") {
+  values = [
+   25, 40, 50, 50, 40, 25,
+   35, 65, 90, 90, 65, 35,
+   30, 55, 80, 80, 55, 30
+  ];
+ }
+
+ if (state === "exit") {
+  values = Array(18).fill(0);
+ }
+
+ $("pressureGrid").innerHTML = "";
+
+ let max = 0;
+
+ values.forEach((v, i) => {
+  if (state !== "exit") {
+   v = Math.min(
+    100,
+    v + (i < 6 ? angle * .25 : 0)
+   );
+  }
+
+  v = Math.round(v);
+  max = Math.max(max, v);
+
+  const cell = document.createElement("div");
+
+  cell.className = "pressure-cell";
+
+  let bg = "#b8e6db";
+
+  if (v >= 75) bg = "#ed9a9f";
+  else if (v >= 50) bg = "#f3d18c";
+  else if (v === 0) bg = "#dce5eb";
+
+  cell.style.background = bg;
+  cell.style.color = "#183247";
+  cell.textContent = v;
+
+  $("pressureGrid").appendChild(cell);
+ });
+
+ $("pressureStatus").textContent =
+  state === "exit"
+   ? "침상 압력 감지 없음"
+   : max >= 75
+     ? "높은 압력 분포 감지 · 상태 확인 필요"
+     : "압력 분포 모니터링 중";
+
+ $("patient").setAttribute(
+  "transform",
+  state === "exit"
+   ? "translate(0 -40)"
+   : state === "move"
+     ? "translate(0 10)"
+     : `translate(0 ${-angle * .08})`
+ );
+}
+
+function resetBed() {
+ $("bedState").value = "normal";
+ $("bedAngle").value = 0;
+ $("bedLog").innerHTML = "";
+
+ pending = false;
+
+ updateBed();
+}
+
+function updateBed() {
+ const s = $("bedState").value;
+
+ pending = s !== "normal";
+
+ $("bedStatus").textContent = bedMessages[s];
+ $("bedStatus").className = pending ? "alert" : "ok";
+
+ $("bedLight").setAttribute(
+  "fill",
+  pending ? "#ff8c94" : "#75e5bc"
+ );
+
+ updatePressure();
+ addLog(bedMessages[s]);
+}
+
+function confirmAlert() {
+ if (!pending) {
+  addLog("확인할 미처리 알림이 없습니다.");
+  return;
+ }
+
+ pending = false;
+
+ $("bedStatus").textContent =
+  "간호사 알림 확인 완료 · " +
+  bedMessages[$("bedState").value];
+
+ $("bedStatus").className = "ok";
+
+ $("bedLight").setAttribute("fill", "#75e5bc");
+
+ addLog("간호사 알림 확인 처리 완료");
+}
+
+$("bedAngle").addEventListener("input", updatePressure);
+
+/* =====================================
+   최초 실행
+===================================== */
+
+updateVitals();
+resetNano();
+resetBed();
+
+</script>
+
+</body>
+</html>
